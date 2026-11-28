@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10251e">
+  <title>PETER PHARMA</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <div class="brand">PETER <span>PHARMA</span></div>
+    <small>La gestion intelligente de votre pharmacie</small>
+  </div>
+  <div class="brand-tag">QEVRION SECURE</div>
+</header>
+
+<div class="app-shell">
+  <nav class="nav" aria-label="Navigation principale">
+    <button class="nav-btn active" data-page="dashboard">Tableau de bord</button>
+    <button class="nav-btn" data-page="products">Produits</button>
+    <button class="nav-btn" data-page="sales">Ventes</button>
+    <button class="nav-btn" data-page="purchases">Achats & stocks</button>
+    <button class="nav-btn" data-page="partners">Fournisseurs & clients</button>
+    <button class="nav-btn" data-page="finance">Caisse & finances</button>
+    <button class="nav-btn" data-page="reports">Rapports</button>
+    <button class="nav-btn" data-page="settings">Paramètres</button>
+  </nav>
+
+  <main>
+    <section id="page-dashboard" class="page active">
+      <div class="page-heading"><div><h1>Tableau de bord</h1><p>Vue générale de l'activité de la pharmacie.</p></div><span id="connectionBadge" class="badge">Mode local</span></div>
+      <div class="stats">
+        <article class="stat"><span>Produits enregistrés</span><strong id="statProducts">0</strong></article>
+        <article class="stat"><span>Unités en stock</span><strong id="statStock">0</strong></article>
+        <article class="stat"><span>Ventes du jour</span><strong id="statSales">0 CDF</strong></article>
+        <article class="stat"><span>Marge brute du jour</span><strong id="statMargin">0 CDF</strong></article>
+      </div>
+      <div class="grid two">
+        <article class="panel"><h2>Alertes de stock</h2><div id="stockAlerts" class="empty">Aucune alerte.</div></article>
+        <article class="panel"><h2>Alertes de péremption</h2><div id="expiryAlerts" class="empty">Aucune alerte.</div></article>
+      </div>
+      <article class="panel"><h2>Activités récentes</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Opération</th><th>Détail</th></tr></thead><tbody id="recentActivities"></tbody></table></div></article>
+    </section>
+
+    <section id="page-products" class="page">
+      <div class="page-heading"><div><h1>Produits</h1><p>Catalogue, conditionnements et seuils de stock.</p></div></div>
+      <form id="productForm" class="panel form-grid product-form">
+        <input type="hidden" id="productId">
+        <input type="hidden" id="purchasePack" value="box">
+        <label>Nom du médicament *<input id="productName" required maxlength="120" placeholder="Ex. Paracétamol"></label>
+        <label>Catégorie<select id="productCategory"><option>Médicaments</option><option>Premiers soins</option><option>Matériel médical</option><option>Hygiène</option><option>Produits pour bébés</option><option>Dermatologie</option><option>Compléments alimentaires</option><option>Laboratoire</option><option>Santé maternelle</option><option>Autres</option></select></label>
+        <label>Unité de base<input id="baseUnit" required value="comprimé" placeholder="comprimé, capsule, ml, pièce..."></label>
+        <label>Comprimés / unités par plaquette<input id="unitsPerStrip" type="number" min="1" step="1" value="10" required></label>
+        <label>Plaquettes par boîte<input id="stripsPerBox" type="number" min="1" step="1" value="10" required></label>
+        <label>Nombre de boîtes achetées<input id="initialStockQty" type="number" min="1" step="1" value="1" required></label>
+        <label>Prix d'achat d'une boîte *<input id="purchasePackPrice" type="number" min="0.01" step="0.01" required placeholder="Ex. 5000"></label>
+        <label>Prix de vente d'un comprimé / unité<input id="sellUnitPrice" type="number" min="0" step="0.01" value="0" required placeholder="Prix de vente d'une unité"></label>
+        <label>Devise<select id="productCurrency"><option value="CDF">CDF</option><option value="USD">USD</option></select></label>
+        <div class="wide calculation-card" id="stockCalculation">Le calcul du stock et des prix apparaîtra ici.</div>
+        <div class="wide muted" id="purchaseUnitPriceLine">Prix d'achat par unité : 0</div>
+        <input type="hidden" id="purchaseUnitPrice" value="0">
+        <input type="hidden" id="sellStripPrice" value="0">
+        <input type="hidden" id="sellBoxPrice" value="0">
+        <input type="hidden" id="unitsPerBox" value="100">
+        <input type="hidden" id="minimumStock" value="0">
+        <input type="hidden" id="initialBatch" value="LOT-INITIAL">
+        <input type="hidden" id="initialExpiry" value="">
+        <input type="hidden" id="initialManufacture" value="">
+        <input type="hidden" id="initialSupplier" value="">
+        <details class="wide optional-fields"><summary>Informations supplémentaires (facultatif)</summary>
+          <div class="form-grid inner-grid">
+            <label>Nom générique<input id="genericName" maxlength="120"></label>
+            <label>Présentation / forme<input id="productFormType" placeholder="Comprimé, sirop, pommade..."></label>
+            <label>Dosage<input id="productStrength" placeholder="500 mg, 5 ml..."></label>
+            <label>Code-barres / référence<input id="productBarcode"></label>
+            <label>Numéro de lot<input id="initialBatchVisible" placeholder="Ex. LOT-2026-001"></label>
+            <label>Date d'expiration<input id="initialExpiryVisible" type="date"></label>
+          </div>
+        </details>
+        <div class="form-actions"><button class="primary" type="submit">Enregistrer le médicament et le stock</button><button id="cancelProductEdit" class="secondary" type="button" hidden>Annuler modification</button></div>
+      </form>
+      <div class="toolbar"><input id="productSearch" placeholder="Rechercher par nom, générique ou code-barres..."><span id="productCount" class="muted"></span></div>
+      <div class="panel table-wrap"><table><thead><tr><th>Produit</th><th>Catégorie</th><th>Stock</th><th>Prix de vente unité</th><th>Devise</th><th>Actions</th></tr></thead><tbody id="productsTable"></tbody></table></div>
+    </section>
+
+    <section id="page-sales" class="page">
+      <div class="page-heading"><div><h1>Ventes</h1><p>Panier, paiement et ticket de caisse.</p></div></div>
+      <div class="grid two">
+        <form id="cartForm" class="panel form-grid">
+          <label class="wide">Produit<select id="saleProduct" required></select></label>
+          <label>Unité<select id="saleUnit"><option value="unit">Unité de base</option><option value="strip">Plaquette</option><option value="box">Boîte</option></select></label>
+          <label>Quantité<input id="saleQuantity" type="number" min="1" step="1" value="1" required></label>
+          <label class="wide">Prix unitaire de vente<input id="salePricePreview" readonly></label>
+          <div class="form-actions"><button class="primary" type="submit">Ajouter au panier</button></div>
+        </form>
+        <article class="panel">
+          <h2>Panier</h2><div class="table-wrap"><table><thead><tr><th>Produit</th><th>Qté</th><th>Total</th><th></th></tr></thead><tbody id="cartTable"></tbody></table></div>
+          <div class="total-line">Total : <strong id="cartTotal">0</strong></div>
+          <div class="form-grid compact">
+            <label>Réduction<input id="saleDiscount" type="number" min="0" value="0" step="0.01"></label>
+            <label>Devise<select id="saleCurrency"><option>CDF</option><option>USD</option></select></label>
+            <label>Mode de paiement<select id="paymentMethod"><option>Espèces</option><option>Mobile Money</option><option>Carte bancaire</option><option>Autre</option></select></label>
+            <label>Montant reçu<input id="amountReceived" type="number" min="0" value="0" step="0.01"></label>
+          </div>
+          <p>Monnaie à rendre : <strong id="changeDue">0</strong></p>
+          <button id="completeSale" class="primary full">Valider la vente</button>
+          <button id="clearCart" class="secondary full">Vider le panier</button>
+        </article>
+      </div>
+      <article class="panel"><h2>Dernier ticket</h2><div id="receiptArea" class="receipt empty">Aucun ticket généré.</div><div class="form-actions"><button id="printReceipt" class="secondary">Imprimer le ticket</button></div></article>
+      <article class="panel"><h2>Historique des ventes</h2><div class="table-wrap"><table><thead><tr><th>N° vente</th><th>Date</th><th>Total</th><th>Devise</th><th>Paiement</th></tr></thead><tbody id="salesTable"></tbody></table></div></article>
+    </section>
+
+    <section id="page-purchases" class="page">
+      <div class="page-heading"><div><h1>Achats & stocks</h1><p>Entrées de lots, livraisons et mouvements de stock.</p></div></div>
+      <form id="stockForm" class="panel form-grid">
+        <label>Produit<select id="stockProduct" required></select></label>
+        <label>Conditionnement reçu<select id="restockPack"><option value="box">Boîte</option><option value="strip">Plaquette</option><option value="unit">Unité de base</option></select></label>
+        <label>Nombre de conditionnements<input id="stockPackQty" type="number" min="1" step="1" value="1" required></label>
+        <label>Prix d'achat par conditionnement<input id="stockPackPrice" type="number" min="0" step="0.01" value="0"></label>
+        <label>Quantité totale en unités de base (calculée)<input id="stockUnits" type="number" readonly></label>
+        <label>Numéro de lot<input id="stockBatch" required></label>
+        <label>Date d'expiration<input id="stockExpiry" type="date"></label>
+        <label>Date de fabrication<input id="stockManufacture" type="date"></label>
+        <label>Coût total d'achat (calculé)<input id="stockCost" type="number" min="0" step="0.01" value="0" readonly></label>
+        <label>Devise<select id="stockCurrency"><option>CDF</option><option>USD</option></select></label>
+        <label>Fournisseur<select id="stockSupplier"><option value="">Non précisé</option></select></label>
+        <div class="form-actions"><button class="primary">Enregistrer l'entrée de stock</button></div>
+      </form>
+      <article class="panel"><h2>Lots en stock</h2><div class="table-wrap"><table><thead><tr><th>Produit</th><th>Lot</th><th>Expiration</th><th>Quantité</th><th>Coût unitaire</th></tr></thead><tbody id="batchesTable"></tbody></table></div></article>
+      <article class="panel"><h2>Historique des mouvements</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Produit</th><th>Type</th><th>Quantité</th><th>Motif</th></tr></thead><tbody id="movementsTable"></tbody></table></div></article>
+    </section>
+
+    <section id="page-partners" class="page">
+      <div class="page-heading"><div><h1>Fournisseurs & clients</h1><p>Répertoire des partenaires commerciaux.</p></div></div>
+      <div class="grid two">
+        <form id="supplierForm" class="panel form-grid">
+          <h2 class="wide">Nouveau fournisseur</h2>
+          <label>Nom<input id="supplierName" required></label><label>Téléphone<input id="supplierPhone"></label><label class="wide">Adresse<input id="supplierAddress"></label>
+          <div class="form-actions"><button class="primary">Enregistrer fournisseur</button></div>
+        </form>
+        <form id="customerForm" class="panel form-grid">
+          <h2 class="wide">Nouveau client</h2>
+          <label>Nom<input id="customerName" required></label><label>Téléphone<input id="customerPhone"></label>
+          <div class="form-actions"><button class="primary">Enregistrer client</button></div>
+        </form>
+      </div>
+      <div class="grid two">
+        <article class="panel"><h2>Fournisseurs</h2><div id="suppliersList" class="list"></div></article>
+        <article class="panel"><h2>Clients</h2><div id="customersList" class="list"></div></article>
+      </div>
+    </section>
+
+    <section id="page-finance" class="page">
+      <div class="page-heading"><div><h1>Caisse & finances</h1><p>Suivi des recettes, dépenses et marge brute.</p></div></div>
+      <div class="stats">
+        <article class="stat"><span>Chiffre d'affaires cumulé</span><strong id="financeRevenue">0</strong></article>
+        <article class="stat"><span>Coût des produits vendus</span><strong id="financeCost">0</strong></article>
+        <article class="stat"><span>Marge brute</span><strong id="financeGross">0</strong></article>
+        <article class="stat"><span>Dépenses enregistrées</span><strong id="financeExpenses">0</strong></article>
+      </div>
+      <form id="expenseForm" class="panel form-grid">
+        <h2 class="wide">Enregistrer une dépense</h2>
+        <label>Description<input id="expenseDescription" required></label>
+        <label>Montant<input id="expenseAmount" type="number" min="0.01" step="0.01" required></label>
+        <label>Devise<select id="expenseCurrency"><option>CDF</option><option>USD</option></select></label>
+        <div class="form-actions"><button class="primary">Enregistrer dépense</button></div>
+      </form>
+      <article class="panel"><h2>Dépenses</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Description</th><th>Montant</th><th>Devise</th></tr></thead><tbody id="expensesTable"></tbody></table></div></article>
+    </section>
+
+    <section id="page-reports" class="page">
+      <div class="page-heading"><div><h1>Rapports</h1><p>Consultation et export des données locales.</p></div></div>
+      <article class="panel form-grid">
+        <label>Date de début<input id="reportStart" type="date"></label><label>Date de fin<input id="reportEnd" type="date"></label>
+        <div class="form-actions"><button id="generateReport" class="primary">Générer le rapport</button><button id="exportCSV" class="secondary">Exporter les ventes CSV</button></div>
+        <div id="reportResult" class="wide"></div>
+      </article>
+    </section>
+
+    <section id="page-settings" class="page">
+      <div class="page-heading"><div><h1>Paramètres & sauvegarde</h1><p>Informations de la pharmacie et protection des données.</p></div></div>
+      <form id="pharmacyForm" class="panel form-grid">
+        <label>Nom de la pharmacie<input id="pharmacyName" value="PETER PHARMA"></label>
+        <label>Téléphone<input id="pharmacyPhone"></label>
+        <label class="wide">Adresse<input id="pharmacyAddress"></label>
+        <label>Devise principale<select id="mainCurrency"><option>CDF</option><option>USD</option></select></label>
+        <label>Taux de conversion (CDF pour 1 USD)<input id="exchangeRate" type="number" min="0.0001" step="0.0001" value="2800"></label>
+        <div class="form-actions"><button class="primary">Enregistrer les paramètres</button></div>
+      </form>
+      <article class="panel">
+        <h2>Sauvegarde locale</h2>
+        <p class="muted">Exportez régulièrement une copie de vos données et conservez-la dans un endroit sûr.</p>
+        <div class="form-actions"><button id="backupExport" class="primary">Exporter la sauvegarde JSON</button><label class="file-button secondary">Importer une sauvegarde<input id="backupImport" type="file" accept="application/json"></label></div>
+      </article>
+      <article class="panel">
+        <h2>Synchronisation en ligne</h2>
+        <p id="syncStatus" class="sync-status">Mode local. Serveur non configuré.</p>
+        <button id="syncNow" class="secondary">Vérifier la synchronisation</button>
+        <p class="warning">La synchronisation cloud n'est pas activée. Elle nécessitera un serveur, une authentification et des règles de sécurité configurées.</p>
+      </article>
+      <article class="panel"><h2>À propos</h2><p><strong>PETER PHARMA</strong> — Développée par <strong>QEVRION SECURE</strong>.</p><p class="muted">Version de développement hors ligne. Une validation technique, sécuritaire et réglementaire est nécessaire avant utilisation réelle.</p></article>
+    </section>
+  </main>
+</div>
+<div id="toast" class="toast" role="status"></div>
+<script src="database.js"></script>
+<script src="sync.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
