@@ -2,7 +2,7 @@
   "id": "./",
   "name": "PETER PHARMA",
   "short_name": "PETER PHARMA",
-  "description": "Application de gestion de pharmacie : produits, stocks, ventes, achats et rapports.",
+  "description": "Application professionnelle de gestion de pharmacie : médicaments, produits, stocks, ventes, achats, finances et rapports.",
   "lang": "fr",
   "dir": "ltr",
   "start_url": "./",
